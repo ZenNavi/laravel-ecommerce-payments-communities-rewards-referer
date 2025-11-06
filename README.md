@@ -33,6 +33,21 @@ A comprehensive Laravel-based eCommerce platform with integrated Community featu
 - **Refund Management**: Request and process refunds
 - **Wallet System**: Internal wallet with top-up functionality
 
+### 💰 Asset Management System
+- **Multiple Asset Types**:
+  - Cash: Physical cash or bank account
+  - Card: Credit/Debit card payments
+  - Pay: Internal pay system with charge/approval flow
+  - Reward Points: Points earned from activities
+- **Asset Balance Tracking**: Real-time balance for each asset type
+- **Transaction History**: Complete audit trail for all asset movements
+- **Pay Charge System**:
+  - User charge requests
+  - Admin approval workflow
+  - Automatic balance updates
+- **Asset Transfer**: Transfer between asset types
+- **Payment Integration**: Use assets for order payments
+
 ## Database Schema
 
 ### Core Tables
@@ -58,6 +73,12 @@ A comprehensive Laravel-based eCommerce platform with integrated Community featu
 - **payments**: Payment transactions
 - **refunds**: Refund requests and processing
 - **wallet_transactions**: Wallet balance history
+
+### Asset Management Tables
+- **asset_types**: Types of assets (cash, card, pay, reward_point)
+- **user_assets**: User balance for each asset type
+- **asset_transactions**: Complete asset transaction history
+- **pay_charge_requests**: Pay charge requests with approval workflow
 
 ## API Endpoints
 
@@ -142,6 +163,30 @@ POST   /api/refunds/{id}/process   - Process refund (admin)
 GET    /api/wallet/balance         - Get wallet balance
 GET    /api/wallet/transactions    - Get wallet history
 POST   /api/wallet/add-funds       - Add funds to wallet
+```
+
+### Asset Management Endpoints
+
+```
+# Asset Types & Balances
+GET    /api/assets/types                        - List all asset types
+GET    /api/assets                              - Get user's all assets
+GET    /api/assets/{assetTypeCode}/balance      - Get specific asset balance
+GET    /api/assets/transactions                 - Get all asset transactions
+GET    /api/assets/{assetTypeCode}/transactions - Get transactions by type
+POST   /api/assets/transfer                     - Transfer between assets
+
+# Pay Charge Requests (User)
+POST   /api/pay/charge-requests                 - Create charge request
+GET    /api/pay/charge-requests                 - List my charge requests
+GET    /api/pay/charge-requests/{id}            - Get charge request details
+POST   /api/pay/charge-requests/{id}/cancel     - Cancel charge request
+
+# Pay Charge Requests (Admin)
+POST   /api/pay/charge-requests/{id}/approve    - Approve charge request
+POST   /api/pay/charge-requests/{id}/reject     - Reject charge request
+GET    /api/pay/charge-requests/admin/pending   - Get pending requests
+GET    /api/pay/charge-requests/admin/statistics - Get charge statistics
 ```
 
 ## Installation
@@ -230,6 +275,24 @@ TAX_RATE=0.10
 SHIPPING_COST=10.00
 ```
 
+### Asset Management System
+
+Configure asset settings in `.env`:
+```env
+ASSET_CURRENCY=USD
+PAY_MIN_CHARGE_AMOUNT=1000
+PAY_MAX_CHARGE_AMOUNT=1000000
+PAY_AUTO_APPROVAL=false
+PAY_AUTO_APPROVAL_LIMIT=10000
+ASSET_DAILY_LIMIT=1000000
+ASSET_MONTHLY_LIMIT=10000000
+```
+
+After running migrations, seed the default asset types:
+```bash
+php artisan db:seed --class=AssetTypeSeeder
+```
+
 ## Authentication
 
 The API uses Laravel Sanctum for authentication. Include the authentication token in the request header:
@@ -260,6 +323,36 @@ Authorization: Bearer {token}
 - Can be used for purchases
 - Receives refunds automatically
 - Can be topped up via payment gateways
+
+### Asset Management Flow
+1. System has 4 asset types: Cash, Card, Pay, Reward Points
+2. Each user has separate balance for each asset type
+3. User can view all asset balances and transaction history
+4. Assets can be used for order payments (by selecting asset_type_code)
+
+### Pay Charge Flow
+1. User creates charge request with amount and payment proof
+2. Request status is set to "pending"
+3. Admin reviews charge request
+4. Admin approves or rejects request
+5. On approval:
+   - User's Pay asset balance is increased
+   - Asset transaction is recorded
+   - Charge request is marked as "approved"
+6. User can now use Pay balance for purchases
+
+### Payment with Assets
+1. When creating payment, specify `asset_type_code` (cash, card, pay)
+2. For "Pay" type:
+   - System checks if user has sufficient Pay balance
+   - Deducts amount from Pay asset
+   - Records asset transaction
+   - Completes payment
+3. For "Cash" and "Card":
+   - Direct payment without balance check
+   - Records payment transaction
+4. Order status changes to "processing"
+5. Reward points are automatically awarded
 
 ## Development
 

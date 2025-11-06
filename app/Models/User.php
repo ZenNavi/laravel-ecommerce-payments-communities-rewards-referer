@@ -106,4 +106,29 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(User::class, 'follows', 'follower_id', 'following_id');
     }
+
+    public function userAssets()
+    {
+        return $this->hasMany(UserAsset::class);
+    }
+
+    public function assetTransactions()
+    {
+        return $this->hasMany(AssetTransaction::class);
+    }
+
+    public function payChargeRequests()
+    {
+        return $this->hasMany(PayChargeRequest::class);
+    }
+
+    // Helper method to get asset by type code
+    public function getAssetByType($assetTypeCode)
+    {
+        return $this->userAssets()
+            ->whereHas('assetType', function($query) use ($assetTypeCode) {
+                $query->where('code', $assetTypeCode);
+            })
+            ->first();
+    }
 }
