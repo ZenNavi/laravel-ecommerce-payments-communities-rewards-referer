@@ -13,6 +13,8 @@ use App\Http\Controllers\Api\ReferralController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\RefundController;
 use App\Http\Controllers\Api\WalletController;
+use App\Http\Controllers\Api\AssetController;
+use App\Http\Controllers\Api\PayChargeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -99,6 +101,26 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/wallet/balance', [WalletController::class, 'balance']);
     Route::get('/wallet/transactions', [WalletController::class, 'transactions']);
     Route::post('/wallet/add-funds', [WalletController::class, 'addFunds']);
+
+    // Asset Management
+    Route::get('/assets/types', [AssetController::class, 'getAssetTypes']);
+    Route::get('/assets', [AssetController::class, 'getUserAssets']);
+    Route::get('/assets/{assetTypeCode}/balance', [AssetController::class, 'getAssetBalance']);
+    Route::get('/assets/transactions', [AssetController::class, 'getTransactionHistory']);
+    Route::get('/assets/{assetTypeCode}/transactions', [AssetController::class, 'getTransactionHistory']);
+    Route::post('/assets/transfer', [AssetController::class, 'transfer']);
+
+    // Pay Charge Requests
+    Route::post('/pay/charge-requests', [PayChargeController::class, 'createChargeRequest']);
+    Route::get('/pay/charge-requests', [PayChargeController::class, 'getChargeRequests']);
+    Route::get('/pay/charge-requests/{id}', [PayChargeController::class, 'getChargeRequest']);
+    Route::post('/pay/charge-requests/{id}/cancel', [PayChargeController::class, 'cancelChargeRequest']);
+
+    // Pay Charge Requests (Admin)
+    Route::post('/pay/charge-requests/{id}/approve', [PayChargeController::class, 'approveChargeRequest']);
+    Route::post('/pay/charge-requests/{id}/reject', [PayChargeController::class, 'rejectChargeRequest']);
+    Route::get('/pay/charge-requests/admin/pending', [PayChargeController::class, 'getPendingChargeRequests']);
+    Route::get('/pay/charge-requests/admin/statistics', [PayChargeController::class, 'getChargeStatistics']);
 });
 
 // Health check
